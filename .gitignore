@@ -362,3 +362,10 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# All files related to pysintaller packaging
+
+Scripts/
+PC_env/
+dist/
+build/

@@ -91,5 +91,17 @@ if __name__ == '__main__':
 	with config_path.open("r", encoding="utf-8") as file:
 		config = json.load(file)
 
-	schedule_df = main(config)
+
+	auth = HTTPBasicAuth(
+        config["APP_ID"],
+        config["SECRET"],
+    )
+
+	active_teams_list = pd.read_excel(config['Updated_Teams_List'])
+	PERIOD_START = datetime.datetime.fromisoformat(config['PERIOD_START']).date()
+	PERIOD_END = datetime.datetime.fromisoformat(config['PERIOD_END']).date()
+
+	planning_center_data = create_dictionaries(auth, active_teams_list, PERIOD_START, PERIOD_END)
+
+	schedule_df, score  = main(config, planning_center_data)
 	schedule_df.to_csv("output.csv")
