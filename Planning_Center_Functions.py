@@ -25,7 +25,12 @@ def _get_all_from_url_nexts(url, auth):
         response = requests.get(url,
                                 auth = auth)
                                 
+        response.raise_for_status()
         data =response.json()
+        
+        if data.get("data") is None:
+            raise ValueError(f"No data returned for {url}")
+
         accumulated.extend(data.get('data'))
         url = data.get('links').get('next')
         time.sleep(.5)
@@ -69,6 +74,21 @@ def _get_current_active_teams(auth, active_teams_list,):
     active_teams_list[['First_Name', 'Last_Name']] = active_teams_list['Full_Name'].str.split(" ", expand = True)
     people_data = _get_person_id_from_PC(auth)
     full_active_team_df = active_teams_list.merge(people_data, how = 'left', on=['First_Name', 'Last_Name']) 
+
+    missing_names = (
+        full_active_team_df.loc[
+            full_active_team_df["Person_ID"].isna(),
+            "Full_Name",
+        ]
+        .drop_duplicates()
+        .tolist()
+    )
+
+    if missing_names:
+        raise ValueError(
+            f"Names not found in Planning Center: {missing_names}"
+        )
+
     return full_active_team_df
 
 # get all the people data from Planning Center
@@ -124,6 +144,7 @@ def _get_volunteer_blockouts(full_active_team_df, PERIOD_START, PERIOD_END, auth
         vol_id = r['Person_ID']
         full_name = r['Full_Name']
         blockout_url = f'https://api.planningcenteronline.com/services/v2/people/{vol_id}/blockouts'
+        print(f"Fetching blockouts: {full_name} ({vol_id})")
         person_blockouts = _get_all_from_url_nexts(blockout_url, auth) 
         person_blockouts = _filter_blockouts(person_blockouts, PERIOD_START, PERIOD_END)
         volunteer_blockouts.append({
