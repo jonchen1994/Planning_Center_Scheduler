@@ -1,0 +1,14 @@
+.git/
+.ipynb_checkpoints
+docs
+.vs/
+PC_env/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+instance/
+config.json
+output.csv
+notes.txt

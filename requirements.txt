@@ -1,0 +1,8 @@
+gunicorn
+Flask
+pandas
+numpy
+requests
+tqdm
+ortools
+openpyxl
