@@ -9,24 +9,22 @@ from requests.auth import HTTPBasicAuth
 from ortools.sat.python import cp_model
 import ortools
 
-def fetch_data(config):
-    auth = HTTPBasicAuth(
-        config["APP_ID"],
-        config["SECRET"],
-    )
+def fetch_data(config, active_teams_list = None):
+	auth = HTTPBasicAuth( config["APP_ID"], config["SECRET"])
 
-    period_start = datetime.datetime.fromisoformat(config['PERIOD_START']).date()
+	period_start = datetime.datetime.fromisoformat(config['PERIOD_START']).date()
+	
+	period_end = datetime.datetime.fromisoformat(config['PERIOD_END']).date()
 
-    period_end = datetime.datetime.fromisoformat(config['PERIOD_END']).date()
+	if active_teams_list is None:
+		input_path = Path(config["Updated_Teams_List"])
 
-    input_path = Path(config["Updated_Teams_List"])
-
-    if input_path.suffix.lower() == ".csv":
-        active_teams_list = pd.read_csv(input_path)
-    else:
-        active_teams_list = pd.read_excel(input_path)
-
-    return create_dictionaries(
+		if input_path.suffix.lower() == ".csv":
+			active_teams_list = pd.read_csv(input_path)
+		else:
+			active_teams_list = pd.read_excel(input_path)
+    
+	return create_dictionaries(
         auth,
         active_teams_list,
         period_start,
